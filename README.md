@@ -310,6 +310,15 @@ powershell.exe -ExecutionPolicy Bypass -File .\Invoke-IncidentAnalysis.ps1 -Auto
 
 ---
 
+## 📚 Documentation & Playbooks N3
+
+- [Playbook SecOps — Microsoft Defender XDR & KQL Hunting](Docs/DEFENDER-XDR-KQL-PLAYBOOK.md)
+- [Runbook Astreinte P1 / P2](Docs/RUNBOOK-ONCALL-P1-P2.md)
+- [Dossier Technique Entretien](Docs/DOSSIER-TECHNIQUE-ENTRETIEN.md)
+- [Schémas d'Architecture](Docs/ARCHITECTURE-SCHEMAS.md)
+
+---
+
 ## 👤 Auteur & Référent Technique
 
 **Amine BERRADA**  
