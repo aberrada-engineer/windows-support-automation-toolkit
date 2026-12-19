@@ -88,6 +88,11 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Continue"
 
+# powershell.exe -File transmet "Network,Windows" comme une seule chaîne : découpage explicite.
+$Modules = @($Modules -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+if ($Modules.Count -eq 0) { $Modules = @("All") }
+$Fix = @($Fix -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+
 # ─────────────────────────────────────────────────────────────
 # CHEMINS
 # ─────────────────────────────────────────────────────────────

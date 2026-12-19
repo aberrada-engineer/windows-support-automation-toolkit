@@ -319,6 +319,28 @@ powershell.exe -ExecutionPolicy Bypass -File .\Invoke-IncidentAnalysis.ps1 -Auto
 
 ---
 
+## 🖥️ Application Bureau Windows (`ESN-Toolkit-GUI.exe`)
+
+Interface graphique sombre (Python / CustomTkinter) regroupant les **41 scripts PowerShell** du dépôt (`34` racine + `7` `Projects/`), avec recherche instantanée, élévation UAC à la demande, console temps réel, bouton d'annulation et accès rapide aux rapports générés (`ESN_TOOLKIT_ROOT` = `Documents\ESN-Toolkit`).
+
+- **Téléchargement :** onglet **Actions** → workflow *Build ESN-Toolkit Windows GUI (.exe)* → artefact `ESN-Toolkit-GUI-onefile` (ou `ESN-Toolkit-GUI-onedir` en mode portable), ou section **Releases** (tags `v*`).
+- **Vérification d'intégrité SHA-256 :** comparer le fichier `ESN-Toolkit-GUI.exe.sha256` avec :
+  ```powershell
+  Get-FileHash .\ESN-Toolkit-GUI.exe -Algorithm SHA256
+  ```
+  *(ou `certutil -hashfile ESN-Toolkit-GUI.exe SHA256`).*
+- **Alerte Windows SmartScreen (`.exe` non signé) :** un exécutable PyInstaller non signé par un certificat EV peut afficher un avertissement bleu au premier lancement. Après avoir vérifié le SHA-256, cliquer **Informations complémentaires** → **Exécuter quand même**.
+- **`ExecutionPolicy` :** `-ExecutionPolicy Bypass` est appliqué uniquement au processus PowerShell enfant (aucune modification de la stratégie machine ou utilisateur).
+- **Mode portable (`onedir`) :** pour limiter les faux positifs EDR liés au `--onefile`, déclencher le workflow manuellement (`workflow_dispatch` → `build_mode: onedir`) ou compiler localement avec `ESN_BUILD_MODE=onedir`. **Recommandé pour les postes clients verrouillés (AppLocker / WDAC / EDR)** : décompresser le dossier dans `C:\Program Files\ESN-Toolkit-GUI\` (le `--onefile` extrait les scripts dans `%TEMP%`, souvent bloqué).
+- **Dossier des rapports :** `%USERPROFILE%\Documents\ESN-Toolkit` (modifiable dans Paramètres). Limite connue : en cas de redirection OneDrive des Documents ou d'élévation UAC avec un autre compte administrateur, les rapports vont dans le profil de ce compte — vérifier le chemin affiché dans la console.
+- **Lancement depuis les sources :**
+  ```powershell
+  pip install -r gui/requirements.txt
+  python gui/app.py
+  ```
+
+---
+
 ## 👤 Auteur & Référent Technique
 
 **Amine BERRADA**  

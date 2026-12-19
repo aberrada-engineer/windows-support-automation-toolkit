@@ -5,6 +5,13 @@ Format : [Version] — Date — Description
 
 ---
 
+## [4.1.0] — 2026-12-19 — Application Bureau Windows (GUI) & Build `.exe` CI
+
+### Nouveautés & Sécurisation
+- **Application bureau Windows (`gui/app.py`, `gui/catalog.py`, `gui/runner.py`)** : Interface sombre Python / CustomTkinter couvrant les **41 scripts PowerShell** (`34` racine + `7` `Projects/`, sans les lanceurs/installeurs) répartis en `7` catégories, recherche instantanée, filtres `Lecture seule` (`22`) / `Modification` (`19`), console temps réel colorée, bouton Annuler (`taskkill /F /T /PID` sous Windows), export logs et vue Rapports.
+- **Droits Admin UAC & sécurité d'exécution (`gui/runner.py`, `gui/app.manifest`, `Invoke-IncidentAnalysis.ps1`)** : Manifeste `asInvoker` avec verrouillage visuel des `20` scripts Admin tant que l'app n'est pas élevée et bouton **`Relancer en Administrateur`** (désactivé pendant un script) ; appels PowerShell stricts `-File` (zéro `-EncodedCommand`, zéro shell, rejet des valeurs commençant par `-`, `-ExecutionPolicy Bypass` limité au processus enfant) ; `toolkit_override` ignoré en mode compilé (`sys.frozen`) ; confirmation forte par défaut `Non` pour `AutoFix`/`Fix` hors simulation (+ `-Force`), console interactive `-NoExit` pour les cas `Read-Host`, découpage `,` sur `-Modules`/`-Fix` dans `Invoke-IncidentAnalysis.ps1`, `-OutputPath` forcé vers `ESN_TOOLKIT_ROOT\Reports` et repli automatique `OSError` via `safe_output_root()`.
+- **Packaging & CI (`.github/workflows/build-gui.yml`, `gui/esn_toolkit.spec`, `gui/requirements.txt`, `gui/tests/test_gui_core.py`, `README.md`)** : Build PyInstaller `onefile` sans UPX (+ option portable `onedir` pour postes verrouillés AppLocker/WDAC/EDR), versions figées, `19` tests unitaires stdlib, checksum SHA-256, artefacts `ESN-Toolkit-GUI-onefile`/`-onedir` et job `release` scopé `permissions: contents: write` sur tags `v*`.
+
 ## [4.0.0] — 2026-11-15 — Durcissement Production, StrictMode WinPS 5.1/7+, Remédiation & CI Étendue
 
 ### Correctifs & Fiabilisation Enterprise

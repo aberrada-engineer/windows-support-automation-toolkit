@@ -27,3 +27,11 @@ secrets.ps1
 *.suo
 *.user
 coverage.xml
+
+# Python / Packaging GUI
+__pycache__/
+*.pyc
+build/
+dist/
+.venv/
+gui/assets/icon.ico

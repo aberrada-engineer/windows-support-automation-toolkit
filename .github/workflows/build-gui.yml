@@ -1,0 +1,102 @@
+name: Build ESN-Toolkit Windows GUI (.exe)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+    paths:
+      - 'gui/**'
+      - 'Invoke-*.ps1'
+      - 'Core/**'
+      - 'Modules/**'
+      - 'Projects/**'
+      - 'WebDashboard/**'
+      - '.github/workflows/build-gui.yml'
+  workflow_dispatch:
+    inputs:
+      build_mode:
+        description: 'Format de compilation PyInstaller'
+        required: false
+        default: 'onefile'
+        type: choice
+        options:
+          - onefile
+          - onedir
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-exe:
+    name: Build Windows EXE (PyInstaller)
+    runs-on: windows-latest
+    env:
+      ESN_BUILD_MODE: ${{ inputs.build_mode || 'onefile' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install GUI dependencies
+        run: python -m pip install --upgrade pip && pip install -r gui/requirements.txt
+
+      - name: Run GUI unit tests
+        run: python -m unittest discover -s gui/tests -v
+
+      - name: Generate Windows application icon
+        run: python gui/generate_icon.py
+
+      - name: Build ESN-Toolkit-GUI (${{ env.ESN_BUILD_MODE }})
+        run: pyinstaller gui/esn_toolkit.spec --noconfirm --distpath dist --workpath build
+
+      - name: Package output and generate SHA-256 checksum
+        shell: pwsh
+        run: |
+          if ($env:ESN_BUILD_MODE -eq 'onedir') {
+            $zip = "dist/ESN-Toolkit-GUI-portable.zip"
+            Compress-Archive -Path "dist/ESN-Toolkit-GUI" -DestinationPath $zip -Force
+            $item = Get-Item $zip -ErrorAction Stop
+            if ($item.Length -lt 5MB) { throw "Archive portable trop petite ($($item.Length) octets)." }
+            $hash = (Get-FileHash -Path $item.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  ESN-Toolkit-GUI-portable.zip" | Set-Content -Path "$zip.sha256" -Encoding ASCII
+            Write-Host "[OK] Archive portable : $([math]::Round($item.Length / 1MB, 2)) Mo | SHA-256 : $hash"
+          } else {
+            $exe = Get-Item "dist/ESN-Toolkit-GUI.exe" -ErrorAction Stop
+            if ($exe.Length -lt 5MB) { throw "ESN-Toolkit-GUI.exe trop petit ($($exe.Length) octets)." }
+            $hash = (Get-FileHash -Path $exe.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  ESN-Toolkit-GUI.exe" | Set-Content -Path "dist/ESN-Toolkit-GUI.exe.sha256" -Encoding ASCII
+            Write-Host "[OK] EXE autonome : $([math]::Round($exe.Length / 1MB, 2)) Mo | SHA-256 : $hash"
+          }
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ESN-Toolkit-GUI-${{ env.ESN_BUILD_MODE }}
+          path: |
+            dist/ESN-Toolkit-GUI.exe
+            dist/ESN-Toolkit-GUI.exe.sha256
+            dist/ESN-Toolkit-GUI-portable.zip
+            dist/ESN-Toolkit-GUI-portable.zip.sha256
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release (tags v*)
+    needs: build-windows-exe
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ESN-Toolkit-GUI-onefile
+          path: dist
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/ESN-Toolkit-GUI.exe
+            dist/ESN-Toolkit-GUI.exe.sha256
+          generate_release_notes: true
