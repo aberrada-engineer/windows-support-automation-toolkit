@@ -1,4 +1,4 @@
-﻿﻿#Requires -Version 5.1
+﻿#Requires -Version 5.1
 Set-StrictMode -Version Latest
 
 $scriptPath = $env:ESN_GUI_SCRIPT
@@ -9,7 +9,11 @@ if ([string]::IsNullOrWhiteSpace($scriptPath) -or -not (Test-Path -LiteralPath $
 
 $splat = @{}
 if (-not [string]::IsNullOrWhiteSpace($paramsJson)) {
-    $parsed = $paramsJson | ConvertFrom-Json
+    try {
+        $parsed = $paramsJson | ConvertFrom-Json -ErrorAction Stop
+    } catch {
+        throw "Paramètres JSON invalides : $($_.Exception.Message)"
+    }
     foreach ($prop in $parsed.PSObject.Properties) {
         $splat[$prop.Name] = $prop.Value
     }

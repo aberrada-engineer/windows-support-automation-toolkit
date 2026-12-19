@@ -250,6 +250,10 @@ class TestGUICore(unittest.TestCase):
     def test_process_block_scripts_marked_pipeline_and_use_launcher(self) -> None:
         import json
 
+        launcher_bytes = (REPO_ROOT / "gui" / "ps_launcher.ps1").read_bytes()
+        self.assertTrue(launcher_bytes.startswith(b"\xef\xbb\xbf"))
+        self.assertFalse(launcher_bytes.startswith(b"\xef\xbb\xbf\xef\xbb\xbf"))
+
         pipeline_scripts = set()
         for action in ACTIONS:
             text = (REPO_ROOT / action["script"]).read_text(encoding="utf-8-sig", errors="ignore")
