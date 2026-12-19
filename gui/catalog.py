@@ -119,6 +119,7 @@ ACTIONS: list[dict[str, Any]] = [
         "mode": "readonly",
         "risk": "low",
         "confirm": False,
+        "pipeline_script": True,
     },
     {
         "id": "predictive_health_analysis",
@@ -366,6 +367,7 @@ ACTIONS: list[dict[str, Any]] = [
         "mode": "modify",
         "risk": "medium",
         "confirm": True,
+        "pipeline_script": True,
     },
     {
         "id": "security_hardening",
@@ -504,6 +506,7 @@ ACTIONS: list[dict[str, Any]] = [
         "mode": "readonly",
         "risk": "low",
         "confirm": False,
+        "pipeline_script": True,
     },
     {
         "id": "veeam_immutable_audit",
@@ -522,6 +525,7 @@ ACTIONS: list[dict[str, Any]] = [
         "mode": "readonly",
         "risk": "low",
         "confirm": False,
+        "pipeline_script": True,
     },
     {
         "id": "drp_generator",
@@ -757,6 +761,7 @@ ACTIONS: list[dict[str, Any]] = [
         "mode": "readonly",
         "risk": "low",
         "confirm": False,
+        "pipeline_script": True,
     },
     {
         "id": "itsm_connector",

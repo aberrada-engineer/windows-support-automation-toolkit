@@ -19,6 +19,7 @@ from gui.catalog import ACTIONS, EXCLUDED_LAUNCHERS, filter_actions, get_action,
 from gui.runner import (
     ScriptRunner,
     build_command,
+    build_launcher_env,
     decode_ps_line,
     get_toolkit_dir,
     is_interactive_run,
@@ -236,8 +237,41 @@ class TestGUICore(unittest.TestCase):
                 action = get_action(aid)
                 assert action is not None
                 cmd = build_command(action, REPO_ROOT, ps_shell="powershell", output_root=Path(out))
-                idx = cmd.index("-OutputPath")
-                self.assertEqual(cmd[idx + 1], str(Path(out) / "Reports"))
+                self.assertIn("-InputFormat", cmd)
+                self.assertEqual(cmd[cmd.index("-InputFormat") + 1], "None")
+                self.assertTrue(cmd[-1].endswith("ps_launcher.ps1"))
+                env = build_launcher_env(action, REPO_ROOT, output_root=Path(out))
+                import json
+
+                self.assertEqual(env["ESN_GUI_SCRIPT"], str((REPO_ROOT / action["script"]).resolve()))
+                parsed = json.loads(env["ESN_GUI_PARAMS_JSON"])
+                self.assertEqual(parsed["OutputPath"], str(Path(out) / "Reports"))
+
+    def test_process_block_scripts_marked_pipeline_and_use_launcher(self) -> None:
+        import json
+
+        pipeline_scripts = set()
+        for action in ACTIONS:
+            text = (REPO_ROOT / action["script"]).read_text(encoding="utf-8-sig", errors="ignore")
+            if re.search(r"^\s*process\s*\{", text, re.M):
+                pipeline_scripts.add(action["script"])
+                self.assertTrue(
+                    action.get("pipeline_script"),
+                    msg=f"{action['script']} contient process {{}} sans pipeline_script=True",
+                )
+        self.assertEqual(len(pipeline_scripts), 5)
+        for aid in ("ad_threat_hunter", "veeam_immutable_audit"):
+            action = get_action(aid)
+            assert action is not None
+            cmd = build_command(action, REPO_ROOT, params={"Simulate": True}, ps_shell="powershell")
+            self.assertIn("-File", cmd)
+            self.assertIn("-InputFormat", cmd)
+            self.assertEqual(cmd[cmd.index("-InputFormat") + 1], "None")
+            self.assertNotIn("-Command", cmd)
+            self.assertNotIn("-EncodedCommand", cmd)
+            self.assertTrue(cmd[-1].endswith("ps_launcher.ps1"))
+            env = build_launcher_env(action, REPO_ROOT, params={"Simulate": True})
+            self.assertTrue(json.loads(env["ESN_GUI_PARAMS_JSON"])["Simulate"])
 
     def test_rejects_values_starting_with_dash(self) -> None:
         action = get_action("incident_analysis")
@@ -323,6 +357,7 @@ class TestGUICore(unittest.TestCase):
         ast.parse(src, filename=str(spec_path))
         self.assertIn("ESN_BUILD_MODE", src)
         self.assertIn("COLLECT(", src)
+        self.assertIn("ps_launcher.ps1", src)
         self.assertIn('"upx": False', src)
         self.assertNotIn("uac_admin", src)
         self.assertNotIn('"PIL"', src)

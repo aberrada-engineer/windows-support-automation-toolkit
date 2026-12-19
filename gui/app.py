@@ -394,8 +394,8 @@ class ESNToolkitApp(ctk.CTk):
         self.admin_btn: ctk.CTkButton | None = None
 
         self.title(f"{APP_TITLE} v{APP_VERSION} — Diagnostics & Automatisation")
-        self.geometry("1360x840")
-        self.minsize(1040, 660)
+        self.geometry("1200x760")
+        self.minsize(980, 620)
         self.configure(fg_color=PALETTE["bg"])
 
         base_dir = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
@@ -439,7 +439,7 @@ class ESNToolkitApp(ctk.CTk):
             header,
             textvariable=self.search_var,
             placeholder_text="Rechercher un script (ex. AD, réseau, Veeam, P1…)",
-            width=300,
+            width=260,
             height=34,
             fg_color=PALETTE["bg"],
             border_color=PALETTE["border"],

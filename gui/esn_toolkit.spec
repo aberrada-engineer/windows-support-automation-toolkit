@@ -27,6 +27,10 @@ for folder in ("Core", "Modules", "Projects", "WebDashboard"):
     if src.is_dir():
         datas.append((str(src), f"toolkit/{folder}"))
 
+launcher_ps1 = spec_dir / "ps_launcher.ps1"
+if launcher_ps1.is_file():
+    datas.append((str(launcher_ps1), "toolkit"))
+
 icon_file = spec_dir / "assets" / "icon.ico"
 if icon_file.is_file():
     datas.append((str(icon_file), "gui/assets"))

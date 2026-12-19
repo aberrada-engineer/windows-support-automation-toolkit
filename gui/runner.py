@@ -197,14 +197,18 @@ def needs_strong_confirm(action: dict[str, Any], params: dict[str, Any] | None =
     return remediation and not bool(values.get("Simulation", True))
 
 
-def build_command(
-    action: dict[str, Any],
-    toolkit_dir: Path,
-    params: dict[str, Any] | None = None,
-    ps_shell: str = "auto",
-    output_root: Path | None = None,
-) -> list[str]:
-    """Construit une ligne de commande PowerShell -File sûre (zéro shell, zéro base64)."""
+def get_launcher_path(toolkit_dir: Path) -> Path:
+    """Retourne le chemin vers ps_launcher.ps1 (utilisé pour les scripts avec bloc process {})."""
+    for candidate in (
+        Path(toolkit_dir) / "ps_launcher.ps1",
+        Path(__file__).resolve().parent / "ps_launcher.ps1",
+    ):
+        if candidate.is_file():
+            return candidate.resolve()
+    raise ValueError("Lanceur PowerShell ps_launcher.ps1 introuvable.")
+
+
+def _resolve_script_path(action: dict[str, Any], toolkit_dir: Path) -> Path:
     root = Path(toolkit_dir).resolve()
     rel_script = str(action.get("script", ""))
     script_path = (root / rel_script).resolve()
@@ -214,36 +218,27 @@ def build_command(
         raise ValueError(f"Extension non autorisée : {rel_script!r}")
     if not script_path.is_file():
         raise ValueError(f"Script introuvable : {script_path}")
+    return script_path
 
+
+def collect_validated_params(
+    action: dict[str, Any],
+    params: dict[str, Any] | None = None,
+    output_root: Path | None = None,
+) -> dict[str, Any]:
+    """Valide et normalise les paramètres déclarés d'une action (switch / int / str + OutputPath)."""
     values = params or {}
-    interactive = is_interactive_run(action, values)
-
-    ps_exe = resolve_powershell(ps_shell)
-    cmd = [ps_exe, "-NoProfile"]
-    if interactive:
-        cmd.append("-NoExit")  # garde la console ouverte pour lire résultat/erreurs
-    else:
-        cmd.append("-NonInteractive")
-    # -ExecutionPolicy Bypass s'applique uniquement à ce processus enfant (aucune modif système).
-    cmd.extend(["-ExecutionPolicy", "Bypass", "-File", str(script_path)])
-
-    present_flags: set[str] = set()
-    for arg in action.get("default_args") or []:
-        arg_str = _validate_text(str(arg), "default_args")
-        cmd.append(arg_str)
-        if FLAG_RE.match(arg_str):
-            present_flags.add(arg_str.lower())
+    result: dict[str, Any] = {}
 
     for spec in action.get("params") or []:
         name = spec["name"]
-        flag = _validate_flag(spec["flag"])
+        _validate_flag(spec["flag"])
         kind = spec.get("kind", "str")
         raw = values.get(name, spec.get("default", False if kind == "switch" else ""))
 
         if kind == "switch":
-            if bool(raw) and flag.lower() not in present_flags:
-                cmd.append(flag)
-                present_flags.add(flag.lower())
+            if bool(raw):
+                result[name] = True
         elif kind == "int":
             text = str(raw).strip()
             if not text:
@@ -251,10 +246,9 @@ def build_command(
                     raise ValueError(f"Le paramètre {name} est obligatoire.")
                 continue
             try:
-                int_val = int(text)
+                result[name] = int(text)
             except ValueError as exc:
                 raise ValueError(f"Le paramètre {name} doit être un entier.") from exc
-            cmd.extend([flag, str(int_val)])
         else:
             text = _validate_text(str(raw).strip(), name)
             if not text:
@@ -264,12 +258,76 @@ def build_command(
             if text.startswith("-"):
                 # PowerShell -File lirait la valeur comme un nom de paramètre.
                 raise ValueError(f"La valeur de {name} ne doit pas commencer par « - ».")
-            cmd.extend([flag, text])
+            result[name] = text
 
-    # Scripts dont le dossier de sortie par défaut est $PSScriptRoot (temporaire dans le .exe).
     out_flag = action.get("output_path_flag")
     if out_flag and output_root is not None:
-        cmd.extend([_validate_flag(out_flag), str(Path(output_root) / "Reports")])
+        _validate_flag(out_flag)
+        result[out_flag.lstrip("-")] = str(Path(output_root) / "Reports")
+
+    return result
+
+
+def build_launcher_env(
+    action: dict[str, Any],
+    toolkit_dir: Path,
+    params: dict[str, Any] | None = None,
+    output_root: Path | None = None,
+) -> dict[str, str]:
+    """Variables d'environnement transmises à ps_launcher.ps1 pour les scripts pipeline."""
+    if not action.get("pipeline_script"):
+        return {}
+    script_path = _resolve_script_path(action, toolkit_dir)
+    validated = collect_validated_params(action, params=params, output_root=output_root)
+    return {
+        "ESN_GUI_SCRIPT": str(script_path),
+        "ESN_GUI_PARAMS_JSON": json.dumps(validated, ensure_ascii=False),
+    }
+
+
+def build_command(
+    action: dict[str, Any],
+    toolkit_dir: Path,
+    params: dict[str, Any] | None = None,
+    ps_shell: str = "auto",
+    output_root: Path | None = None,
+) -> list[str]:
+    """Construit une ligne de commande PowerShell -File sûre (zéro shell, zéro base64)."""
+    script_path = _resolve_script_path(action, toolkit_dir)
+    values = params or {}
+    interactive = is_interactive_run(action, values)
+    validated = collect_validated_params(action, params=values, output_root=output_root)
+
+    ps_exe = resolve_powershell(ps_shell)
+    cmd = [ps_exe, "-NoProfile"]
+    if interactive:
+        cmd.append("-NoExit")  # garde la console ouverte pour lire résultat/erreurs
+    else:
+        cmd.extend(["-NonInteractive", "-InputFormat", "None"])
+
+    # -ExecutionPolicy Bypass s'applique uniquement à ce processus enfant (aucune modif système).
+    if action.get("pipeline_script"):
+        launcher = get_launcher_path(toolkit_dir)
+        cmd.extend(["-ExecutionPolicy", "Bypass", "-File", str(launcher)])
+        return cmd
+
+    cmd.extend(["-ExecutionPolicy", "Bypass", "-File", str(script_path)])
+
+    present_flags: set[str] = set()
+    for arg in action.get("default_args") or []:
+        arg_str = _validate_text(str(arg), "default_args")
+        cmd.append(arg_str)
+        if FLAG_RE.match(arg_str):
+            present_flags.add(arg_str.lower())
+
+    for name, val in validated.items():
+        flag = _validate_flag(f"-{name}")
+        if isinstance(val, bool):
+            if val and flag.lower() not in present_flags:
+                cmd.append(flag)
+                present_flags.add(flag.lower())
+        else:
+            cmd.extend([flag, str(val)])
 
     return cmd
 
@@ -320,6 +378,9 @@ class ScriptRunner:
             cmd = build_command(
                 action, toolkit_dir, params=params, ps_shell=ps_shell, output_root=output_root
             )
+            extra_env = build_launcher_env(
+                action, toolkit_dir, params=params, output_root=output_root
+            )
         except ValueError as exc:
             self._emit("log", msg=f"❌  {exc}", level="error")
             return False, str(exc)
@@ -335,7 +396,7 @@ class ScriptRunner:
         self.is_running = True
         thread = threading.Thread(
             target=self._execute,
-            args=(cmd, action, Path(toolkit_dir), Path(output_root), interactive),
+            args=(cmd, action, Path(toolkit_dir), Path(output_root), interactive, extra_env),
             daemon=True,
         )
         thread.start()
@@ -378,11 +439,14 @@ class ScriptRunner:
         toolkit_dir: Path,
         output_root: Path,
         interactive: bool,
+        extra_env: dict[str, str] | None = None,
     ) -> None:
         t0 = time.monotonic()
         env = os.environ.copy()
         env["ESN_TOOLKIT_ROOT"] = str(output_root)
         env["PYTHONIOENCODING"] = "utf-8"
+        if extra_env:
+            env.update(extra_env)
 
         self._emit("started", label=action["label"], interactive=interactive)
         self._emit("log", msg="═" * 64, level="separator")
@@ -405,12 +469,14 @@ class ScriptRunner:
             if os.name == "nt":
                 kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
         else:
+            kwargs["stdin"] = subprocess.DEVNULL
             kwargs["stdout"] = subprocess.PIPE
             kwargs["stderr"] = subprocess.STDOUT
             if os.name == "nt":
                 kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
         returncode: int | None = None
+        proc: subprocess.Popen[bytes] | None = None
         try:
             proc = subprocess.Popen(cmd, **kwargs)
             with self._lock:
@@ -444,6 +510,8 @@ class ScriptRunner:
         except Exception as exc:
             self._emit("log", msg=f"❌  Erreur d'exécution : {exc}", level="error")
         finally:
+            if proc is not None and proc.stdout is not None:
+                proc.stdout.close()
             with self._lock:
                 self._proc = None
             self.is_running = False
