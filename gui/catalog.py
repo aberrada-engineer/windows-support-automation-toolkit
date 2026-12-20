@@ -17,8 +17,8 @@ CATEGORIES: list[dict[str, str]] = [
     {"id": "diagnostic", "label": "Diagnostic & Urgence P1", "icon": "🔍"},
     {"id": "system", "label": "Système, Patch & MCO", "icon": "💻"},
     {"id": "network", "label": "Réseau, Parc & Supervision", "icon": "🌐"},
-    {"id": "security", "label": "Sécurité, AD & Cyber", "icon": "🛡️"},
-    {"id": "cloud_infra", "label": "Infra, Cloud & PRA", "icon": "☁️"},
+    {"id": "security", "label": "Sécurité, AD & Cyber", "icon": "🔒"},
+    {"id": "cloud_infra", "label": "Infra, Cloud & PRA", "icon": "📦"},
     {"id": "migration", "label": "Migration & Provisioning", "icon": "🔄"},
     {"id": "governance", "label": "Gouvernance, COPIL & ITSM", "icon": "📊"},
 ]

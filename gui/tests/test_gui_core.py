@@ -370,6 +370,13 @@ class TestGUICore(unittest.TestCase):
         for rel in ("gui/app.py", "gui/generate_icon.py", "gui/catalog.py", "gui/runner.py"):
             py_compile.compile(str(REPO_ROOT / rel), doraise=True)
 
+    def test_category_icons_have_no_variation_selector(self) -> None:
+        from gui.catalog import CATEGORIES
+
+        for cat in CATEGORIES:
+            self.assertNotIn("\ufe0f", cat["icon"], f"U+FE0F dans l'icône de {cat['id']}")
+        self.assertNotIn("\ufe0f", (REPO_ROOT / "gui" / "app.py").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

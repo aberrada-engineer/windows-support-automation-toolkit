@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Application de bureau ESN Toolkit v4.0 (CustomTkinter, thème sombre).
+"""Application de bureau ESN Toolkit v4.1 (CustomTkinter, thème sombre).
 
 Interface unifiée pour les 41 scripts PowerShell d'audit, diagnostic et MCO.
 """
@@ -39,7 +39,7 @@ from gui.runner import (
 )
 
 APP_TITLE = "ESN Toolkit"
-APP_VERSION = "4.1.0"
+APP_VERSION = "4.1.1"
 
 PALETTE = {
     "bg": "#0D1117",
@@ -536,7 +536,7 @@ class ESNToolkitApp(ctk.CTk):
         self.reports_nav_btn = self._add_nav_btn(
             sidebar, "reports", f"📄  Rapports ({self._known_report_count})"
         )
-        self._add_nav_btn(sidebar, "settings", "⚙️  Paramètres")
+        self._add_nav_btn(sidebar, "settings", "🔧  Paramètres")
 
         self.content = ctk.CTkScrollableFrame(body, fg_color=PALETTE["bg"], corner_radius=0)
         self.content.pack(side="left", fill="both", expand=True, padx=16, pady=12)
@@ -872,7 +872,7 @@ class ESNToolkitApp(ctk.CTk):
         self._clear_content()
         ctk.CTkLabel(
             self.content,
-            text="⚙️ Paramètres",
+            text="🔧 Paramètres",
             font=(MONO_FONT, 17, "bold"),
             text_color=PALETTE["text"],
             anchor="w",

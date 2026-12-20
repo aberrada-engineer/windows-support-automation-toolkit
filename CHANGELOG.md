@@ -5,6 +5,12 @@ Format : [Version] — Date — Description
 
 ---
 
+## [4.1.1] — 2026-12-20 — Alignement Icônes Windows GUI & Version 4.1.1
+
+### Correctifs
+- **Alignement visuel sidebar/titres (`gui/catalog.py`, `gui/app.py`)** : Remplacement des emojis à variation selector `U+FE0F` (`🛡️`, `☁️`, `⚙️`) par des emojis mono-codepoint Unicode 6.0 (`🔒`, `📦`, `🔧`) pour éliminer le décalage horizontal sous Windows Tk / `Consolas`.
+- **Cohérence de version (`gui/__init__.py`, `gui/app.py`, `gui/app.manifest`, `gui/version_info.txt`, `README.md`)** : Alignement complet sur `4.1.1` pour le build `.exe` GitHub Release.
+
 ## [4.1.0] — 2026-12-19 — Application Bureau Windows (GUI) & Build `.exe` CI
 
 ### Nouveautés & Sécurisation
