@@ -64,7 +64,7 @@ try {
         # 1. TPM 2.0
         Write-Host "[1/7] Contrôle du module cryptographique TPM 2.0..." -ForegroundColor White
         $Tpm = if (Get-Command Get-Tpm -ErrorAction SilentlyContinue) { try { Get-Tpm -ErrorAction Stop } catch { Write-Verbose "Get-Tpm indisponible: $($_.Exception.Message)"; $null } } else { $null }
-        if ($Tpm -and $Tpm.TpmPresent -and $Tpm.TpmReady) {
+        if ($Tpm -and $Tpm.PSObject.Properties['TpmPresent'] -and $Tpm.TpmPresent -and $Tpm.PSObject.Properties['TpmReady'] -and $Tpm.TpmReady) {
             $Checks.Add([PSCustomObject]@{ Check = "Module TPM 2.0"; Detail = "TPM Présent et Prêt (Ready)"; Score = 15; Max = 15; Status = "CONFORME" })
             $TotalScore += 15
         } else {
@@ -84,7 +84,7 @@ try {
         # 3. Virtualization-Based Security (VBS) & HVCI
         Write-Host "[3/7] Contrôle de la Sécurité Basée sur la Virtualisation (VBS)..." -ForegroundColor White
         $DeviceGuard = if (Get-Command Get-CimInstance -ErrorAction SilentlyContinue) { try { Get-CimInstance -ClassName Win32_DeviceGuard -Namespace root\Microsoft\Windows\DeviceGuard -ErrorAction Stop } catch { $null } } else { $null }
-        if ($DeviceGuard -and $DeviceGuard.VirtualizationBasedSecurityStatus -eq 2) {
+        if ($DeviceGuard -and $DeviceGuard.PSObject.Properties['VirtualizationBasedSecurityStatus'] -and $DeviceGuard.VirtualizationBasedSecurityStatus -eq 2) {
             $Checks.Add([PSCustomObject]@{ Check = "Virtualization-Based Security (VBS)"; Detail = "VBS En service (Statut: Running)"; Score = 15; Max = 15; Status = "CONFORME" })
             $TotalScore += 15
         } else {
@@ -106,8 +106,9 @@ try {
         # 5. Chiffrement BitLocker
         Write-Host "[5/7] Audit du chiffrement matériel BitLocker..." -ForegroundColor White
         $Blt = if (Get-Command Get-BitLockerVolume -ErrorAction SilentlyContinue) { try { Get-BitLockerVolume -MountPoint "C:" -ErrorAction Stop } catch { $null } } else { $null }
-        if ($Blt -and $Blt.ProtectionStatus -eq "On") {
-            $Checks.Add([PSCustomObject]@{ Check = "Chiffrement BitLocker"; Detail = "Volume C: chiffré ($($Blt.EncryptionMethod))"; Score = 15; Max = 15; Status = "CONFORME" })
+        if ($Blt -and $Blt.PSObject.Properties['ProtectionStatus'] -and $Blt.ProtectionStatus -eq "On") {
+            $encMethod = if ($Blt.PSObject.Properties['EncryptionMethod']) { $Blt.EncryptionMethod } else { "Actif" }
+            $Checks.Add([PSCustomObject]@{ Check = "Chiffrement BitLocker"; Detail = "Volume C: chiffré ($encMethod)"; Score = 15; Max = 15; Status = "CONFORME" })
             $TotalScore += 15
         } else {
             $Checks.Add([PSCustomObject]@{ Check = "Chiffrement BitLocker"; Detail = "Volume C: non protégé par BitLocker"; Score = 0; Max = 15; Status = "NON-CONFORME" })
@@ -117,7 +118,7 @@ try {
         Write-Host "[6/7] Vérification EDR / Defender Real-Time Protection..." -ForegroundColor White
         $DefStatus = if (Get-Command Get-MpComputerStatus -ErrorAction SilentlyContinue) { try { Get-MpComputerStatus -ErrorAction Stop } catch { $null } } else { $null }
         $edrSvc = @(Get-Service -Name @('SentinelAgent','SophosEndpointDefense','CSFalconService','SavService','McShield') -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Running' })
-        if (($DefStatus -and $DefStatus.RealTimeProtectionEnabled) -or $edrSvc.Count -gt 0) {
+        if (($DefStatus -and $DefStatus.PSObject.Properties['RealTimeProtectionEnabled'] -and $DefStatus.RealTimeProtectionEnabled) -or $edrSvc.Count -gt 0) {
             $edrDetail = if ($edrSvc.Count -gt 0) { "EDR tiers actif ($($edrSvc[0].Name))" } else { "Defender temps réel actif" }
             $Checks.Add([PSCustomObject]@{ Check = "EDR / Protection Temps Réel"; Detail = $edrDetail; Score = 15; Max = 15; Status = "CONFORME" })
             $TotalScore += 15

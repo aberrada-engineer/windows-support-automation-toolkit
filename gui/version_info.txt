@@ -3,8 +3,8 @@
 # Informations de version Windows (PyInstaller VSVersionInfo).
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(4, 1, 1, 0),
-    prodvers=(4, 1, 1, 0),
+    filevers=(4, 1, 2, 0),
+    prodvers=(4, 1, 2, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -19,12 +19,12 @@ VSVersionInfo(
         [
           StringStruct('CompanyName', 'Amine Berrada'),
           StringStruct('FileDescription', 'ESN Toolkit GUI — Diagnostics & Automatisation Windows'),
-          StringStruct('FileVersion', '4.1.1.0'),
+          StringStruct('FileVersion', '4.1.2.0'),
           StringStruct('InternalName', 'ESN-Toolkit-GUI'),
           StringStruct('LegalCopyright', '© 2026 Amine Berrada'),
           StringStruct('OriginalFilename', 'ESN-Toolkit-GUI.exe'),
           StringStruct('ProductName', 'ESN Toolkit GUI'),
-          StringStruct('ProductVersion', '4.1.1'),
+          StringStruct('ProductVersion', '4.1.2'),
         ],
       )
     ]),

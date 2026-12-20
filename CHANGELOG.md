@@ -5,6 +5,12 @@ Format : [Version] — Date — Description
 
 ---
 
+## [4.1.2] — 2026-12-20 — Correctif StrictMode Zero-Trust en mode Standard
+
+### Correctifs
+- **Compatibilité Standard non-élevée (`Invoke-ZeroTrustAudit.ps1`)** : Gardes `PSObject.Properties` ajoutées autour des accès `Get-Tpm` (`TpmPresent`/`TpmReady`), `Win32_DeviceGuard` (`VirtualizationBasedSecurityStatus`), `Get-BitLockerVolume` (`ProtectionStatus`/`EncryptionMethod`) et `Get-MpComputerStatus` (`RealTimeProtectionEnabled`) pour éviter `PropertyNotFoundStrict` sous `Set-StrictMode -Version Latest` en mode Standard.
+- **Cohérence de version (`gui/__init__.py`, `gui/app.py`, `gui/app.manifest`, `gui/version_info.txt`, `README.md`)** : Alignement complet sur `4.1.2`.
+
 ## [4.1.1] — 2026-12-20 — Alignement Icônes Windows GUI & Version 4.1.1
 
 ### Correctifs
