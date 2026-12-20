@@ -454,6 +454,24 @@ ACTIONS: list[dict[str, Any]] = [
         "risk": "medium",
         "confirm": True,
     },
+    {
+        "id": "m365_secops_audit",
+        "category": "security",
+        "label": "Audit M365, Entra ID & Outils SecOps",
+        "desc": "Audit tenant M365/Entra ID (Graph) + détection Maester, ScubaGear, HardeningKitty et PingCastle.",
+        "script": "Invoke-M365SecOpsAudit.ps1",
+        "default_args": [],
+        "params": [
+            _p("Simulate", "Mode simulation (démo sans tenant M365)", "switch", True),
+            _p("RunExternalTools", "Lancer outils externes installés (lecture seule)", "switch", False),
+            _p("OpenReport", "Ouvrir le rapport HTML", "switch", False),
+        ],
+        "admin": False,
+        "mode": "readonly",
+        "risk": "low",
+        "confirm": False,
+        "output_path_flag": "-OutputPath",
+    },
     # ── 5. Infra, Cloud & PRA (8) ───────────────────────────────────────────
     {
         "id": "cloud_hybrid_audit",

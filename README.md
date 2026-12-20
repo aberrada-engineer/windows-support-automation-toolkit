@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🖥️ ESN-Toolkit & AIOps Platform v4.1 (WSAT Enterprise)
+# 🖥️ ESN-Toolkit & AIOps Platform v4.2 (WSAT Enterprise)
 
 ### Autonomous Workstation, Infrastructure, Chaos Engineering & Cloud Operations Platform
 
@@ -11,7 +11,7 @@ virtualisation (VMware / Nutanix), SecOps Zero-Trust, Chaos Engineering et 7 pro
 
 [![ESN-Toolkit CI](https://github.com/aberrada-engineer/windows-support-automation-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/aberrada-engineer/windows-support-automation-toolkit/actions/workflows/ci.yml)
 ![Pester](https://img.shields.io/badge/Pester_Tests-100%25_Pass-success?style=flat-square)
-![Version](https://img.shields.io/badge/version-4.1.2-blue?style=flat-square)
+![Version](https://img.shields.io/badge/version-4.2.0-blue?style=flat-square)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B%20%7C%207%2B-5391FE?style=flat-square&logo=powershell&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Server%202016--2022-0078D4?style=flat-square&logo=windows&logoColor=white)
 ![Security](https://img.shields.io/badge/Compliance-Zero--Trust%20%2F%20ANSSI%20%2F%20CIS-red?style=flat-square)

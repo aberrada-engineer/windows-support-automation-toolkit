@@ -80,10 +80,10 @@ def _extract_ps_params(script_path: Path) -> set[str]:
 
 
 class TestGUICore(unittest.TestCase):
-    def test_all_41_disk_scripts_covered(self) -> None:
+    def test_all_42_disk_scripts_covered(self) -> None:
         errors = validate_catalog(REPO_ROOT)
         self.assertEqual(errors, [], msg="\n".join(errors))
-        self.assertEqual(len(ACTIONS), 41)
+        self.assertEqual(len(ACTIONS), 42)
 
     def test_all_catalog_flags_exist_in_ps1(self) -> None:
         missing: list[str] = []
@@ -153,8 +153,8 @@ class TestGUICore(unittest.TestCase):
             self.assertIn(action.get("mode"), ("readonly", "modify"), msg=action["id"])
         readonly = filter_actions(mode="readonly")
         modify = filter_actions(mode="modify")
-        self.assertEqual(len(readonly) + len(modify), 41)
-        self.assertEqual(len(readonly), 22)
+        self.assertEqual(len(readonly) + len(modify), 42)
+        self.assertEqual(len(readonly), 23)
         self.assertEqual(len(modify), 19)
 
     def test_read_host_scripts_launch_interactive_when_needed(self) -> None:

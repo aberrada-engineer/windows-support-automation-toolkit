@@ -39,7 +39,7 @@ from gui.runner import (
 )
 
 APP_TITLE = "ESN Toolkit"
-APP_VERSION = "4.1.2"
+APP_VERSION = "4.2.0"
 
 PALETTE = {
     "bg": "#0D1117",

@@ -5,6 +5,15 @@ Format : [Version] — Date — Description
 
 ---
 
+## [4.2.0] — 2026-12-20 — Module Audit M365 / Entra ID & Écosystème SecOps (42 scripts)
+
+### Nouveautés
+- **Nouveau module `Invoke-M365SecOpsAudit.ps1` (catégorie `Sécurité, AD & Cyber`, 42 scripts au total)** :
+  - **Volet A (M365 / Entra ID)** : audit en mode `-Simulate` (6 contrôles démo) ou lecture réelle (`dsregcmd`, connectivité `graph.microsoft.com:443`, session `Get-MgContext`, zéro faux vert `SKIP` si non connecté).
+  - **Volet B (Outils SecOps GitHub)** : détection locale (`Maester`, `ScubaGear`, `Microsoft365DSC`, `HardeningKitty`, `PingCastle`) + exécution optionnelle en lecture seule (`-RunExternalTools`).
+  - **Sorties** : rapport HTML dark mode encodé `HtmlEncode` + log JSONL SIEM compatible Wazuh.
+- **Version alignée sur `4.2.0`** (`gui/__init__.py`, `gui/app.py`, `gui/app.manifest`, `gui/version_info.txt`, `README.md`).
+
 ## [4.1.2] — 2026-12-20 — Correctif StrictMode Zero-Trust en mode Standard
 
 ### Correctifs
